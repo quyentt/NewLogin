@@ -184,7 +184,7 @@
         </div>
     </div>
 </div>
-    
+
 
 </body>
 <script src="assets/js/bootstrap.bundle.min.js "></script>
@@ -703,5 +703,64 @@
 
         $(document).ready(waitAndInit);
     })();
+    </script>
+    <!-- Cham do nhap nhay o o "Tin tuc & thong bao" khi co tin moi chua xem (nho theo tai khoan, tren may nay) -->
+    <style>
+        .db-quick-card[data-goto="#tintuc"] { position: relative; }
+        .tt-moi-dot { position: absolute; top: 10px; right: 12px; width: 12px; height: 12px; border-radius: 50%; background: #e11d48; box-shadow: 0 0 0 2px #fff; display: none; }
+        .tt-moi-dot::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: #e11d48; animation: tt-moi-ping 1.2s cubic-bezier(0, 0, .2, 1) infinite; }
+        .tt-moi-dot.on { display: block; }
+        .tt-moi-sl { position: absolute; top: 6px; right: 28px; font-size: 11px; font-weight: 700; color: #e11d48; display: none; }
+        .tt-moi-sl.on { display: block; }
+        .news-group-item.tt-moi .news-group-item-title::after { content: 'Mới'; margin-left: 6px; padding: 1px 6px; border-radius: 8px; background: #e11d48; color: #fff; font-size: 10px; font-weight: 700; vertical-align: middle; animation: tt-moi-blink 1.2s ease-in-out infinite; }
+        @keyframes tt-moi-ping { 75%, 100% { transform: scale(2.2); opacity: 0; } }
+        @keyframes tt-moi-blink { 50% { opacity: .35; } }
+    </style>
+    <script>
+        (function () {
+            function khoa() {
+                var u = '';
+                try { u = (window.edu && edu.system && edu.system.userId) || ''; } catch (e) { }
+                return 'NL_TINTUC_DAXEM_' + (u || 'chung');
+            }
+            function docDaXem() {
+                try { return JSON.parse(localStorage.getItem(khoa()) || 'null'); } catch (e) { return null; }
+            }
+            function ghiDaXem(ids) {
+                try { localStorage.setItem(khoa(), JSON.stringify(ids.slice(-300))); } catch (e) { }
+            }
+            function idsTrang() {
+                var a = [];
+                $('#zoneTinTucHome .news-group-item.bantin2').each(function () { if (this.id) a.push(this.id); });
+                return a;
+            }
+            function capNhat() {
+                var card = $('#dbQuickAccess .db-quick-card[data-goto="#tintuc"]');
+                if (!card.length) return;
+                if (!card.find('.tt-moi-dot').length) card.append('<span class="tt-moi-dot" aria-hidden="true"></span><span class="tt-moi-sl"></span>');
+                var ids = idsTrang(); if (!ids.length) return;
+                var daXem = docDaXem();
+                if (daXem === null) { ghiDaXem(ids); daXem = ids; } // lan dau: chi bao tin dang sau nay
+                var moi = 0;
+                $('#zoneTinTucHome .news-group-item.bantin2').each(function () {
+                    var la = daXem.indexOf(this.id) < 0; $(this).toggleClass('tt-moi', la); if (la) moi++;
+                });
+                card.find('.tt-moi-dot').toggleClass('on', moi > 0);
+                card.find('.tt-moi-sl').toggleClass('on', moi > 0).text(moi > 0 ? (moi + ' tin mới') : '');
+                card.attr('title', moi > 0 ? ('Có ' + moi + ' tin mới chưa xem') : '');
+            }
+            function danhDau(ids) {
+                var daXem = docDaXem() || [];
+                ids.forEach(function (i) { if (daXem.indexOf(i) < 0) daXem.push(i); });
+                ghiDaXem(daXem); capNhat();
+            }
+            $(function () {
+                var host = document.getElementById('zoneTinTucHome');
+                if (host && window.MutationObserver) new MutationObserver(function () { setTimeout(capNhat, 0); }).observe(host, { childList: true, subtree: false });
+                $(document).on('click', '#dbQuickAccess .db-quick-card[data-goto="#tintuc"], #zoneTinTucHome .news-group-more', function () { danhDau(idsTrang()); });
+                $(document).on('click', '#zoneTinTucHome .news-group-item.bantin2', function () { if (this.id) danhDau([this.id]); });
+                setTimeout(capNhat, 1500);
+            });
+        })();
     </script>
 </html>

@@ -721,7 +721,7 @@
             function khoa() {
                 var u = '';
                 try { u = (window.edu && edu.system && edu.system.userId) || ''; } catch (e) { }
-                return 'NL_TINTUC_DAXEM_' + (u || 'chung');
+                return 'NL_TINTUC_DAXEM2_' + (u || 'chung');
             }
             function docDaXem() {
                 try { return JSON.parse(localStorage.getItem(khoa()) || 'null'); } catch (e) { return null; }
@@ -729,19 +729,21 @@
             function ghiDaXem(ids) {
                 try { localStorage.setItem(khoa(), JSON.stringify(ids.slice(-300))); } catch (e) { }
             }
+            // ma tin: dashboard.js ve .bantin2 (id), renderBoxes trong trang ve .bantin-home (data-id)
+            function maTin(el) { return el.id || el.getAttribute('data-id') || ''; }
             function idsTrang() {
                 var a = [];
-                $('#zoneTinTucHome .news-group-item.bantin2').each(function () { if (this.id) a.push(this.id); });
+                $('#zoneTinTucHome .news-group-item.bantin2, #zoneTinTucHome .news-group-item.bantin-home').each(function () { var i = maTin(this); if (i) a.push(i); });
                 return a;
             }
             // id cac tin dang truoc so ngay nay (ngay lay o dong meta dd/mm/yyyy; khong doc duoc ngay thi coi la cu)
             function idsCu(soNgay) {
                 var moc = new Date(); moc.setHours(0, 0, 0, 0); moc.setDate(moc.getDate() - soNgay);
                 var a = [];
-                $('#zoneTinTucHome .news-group-item.bantin2').each(function () {
+                $('#zoneTinTucHome .news-group-item.bantin2, #zoneTinTucHome .news-group-item.bantin-home').each(function () {
                     var m = /(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec($(this).find('.news-group-item-meta').text() || '');
                     var d = m ? new Date(+m[3], +m[2] - 1, +m[1]) : null;
-                    if (this.id && (!d || d < moc)) a.push(this.id);
+                    var i = maTin(this); if (i && (!d || d < moc)) a.push(i);
                 });
                 return a;
             }
@@ -753,8 +755,8 @@
                 var daXem = docDaXem();
                 if (daXem === null) { daXem = idsCu(7); ghiDaXem(daXem); } // lan dau: tin dang trong 7 ngay gan day van tinh la moi
                 var moi = 0;
-                $('#zoneTinTucHome .news-group-item.bantin2').each(function () {
-                    var la = daXem.indexOf(this.id) < 0; $(this).toggleClass('tt-moi', la); if (la) moi++;
+                $('#zoneTinTucHome .news-group-item.bantin2, #zoneTinTucHome .news-group-item.bantin-home').each(function () {
+                    var la = daXem.indexOf(maTin(this)) < 0; $(this).toggleClass('tt-moi', la); if (la) moi++;
                 });
                 card.find('.tt-moi-dot').toggleClass('on', moi > 0);
                 card.find('.tt-moi-sl').toggleClass('on', moi > 0).text(moi > 0 ? (moi + ' tin mới') : '');
@@ -769,7 +771,7 @@
                 var host = document.getElementById('zoneTinTucHome');
                 if (host && window.MutationObserver) new MutationObserver(function () { setTimeout(capNhat, 0); }).observe(host, { childList: true, subtree: false });
                 $(document).on('click', '#dbQuickAccess .db-quick-card[data-goto="#tintuc"], #zoneTinTucHome .news-group-more', function () { danhDau(idsTrang()); });
-                $(document).on('click', '#zoneTinTucHome .news-group-item.bantin2', function () { if (this.id) danhDau([this.id]); });
+                $(document).on('click', '#zoneTinTucHome .news-group-item.bantin2, #zoneTinTucHome .news-group-item.bantin-home', function () { var i = maTin(this); if (i) danhDau([i]); });
                 setTimeout(capNhat, 1500);
             });
         })();

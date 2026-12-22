@@ -208,10 +208,15 @@ thanhtoanonline.prototype = {
     
         switch (strMaNganHang) {
             case "VCB": strMaNganHang = "VCB_ONLINE"; break;
-            case "BIDV": strMaNganHang = "BIDV_ONLINE"; break;
+            // Mã gửi lên theo ngân hàng đã chọn, đồng bộ với pages/thanhtoan.js (VTB2 → VTB_ONLINE, BIDV2 → BIDV_ONLINE)
+            case "BIDV":
+            case "BIDV2": strMaNganHang = "BIDV_ONLINE"; break;
             case "SHB": strMaNganHang = "SHB"; break;
+            case "VTB2":
             case "VTB": strMaNganHang = "VTB_ONLINE"; break;
             case "VIB": strMaNganHang = "VIB_ONLINE"; break;
+            case "VP": strMaNganHang = "VP_ONLINE"; break;
+            case "AGRI": strMaNganHang = "AGRI_ONLINE"; break;
             default: strMaNganHang = "VNPAY"; break;
         }
         var obj_save = {

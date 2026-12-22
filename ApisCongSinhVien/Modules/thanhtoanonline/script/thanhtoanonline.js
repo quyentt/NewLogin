@@ -633,7 +633,9 @@ thanhtoanonline.prototype = {
         //arrChecked_Id.forEach(e => {
         //    dSoTien += parseFloat(me.dtThanhToan.find(ele => ele.ID == e).SOTIEN);
         //})
-        var serviceId = $("#drpNganHang option:selected").attr("name");
+        // Ngân hàng không khai THONGTIN2 (vd VTB2 Đông Á) → option name="null" → tài khoản ảo "07DXBP7null..." bị VietinBank trả 400
+        var serviceId = $("#drpNganHang option:selected").attr("name") || "";
+        if (serviceId == "null" || serviceId == "undefined") serviceId = "";
         var strName = $("#drpNganHang").val();
         if (strName.indexOf("_") != -1) strName = strName.split('_')[0];
         var obj_notify = {};

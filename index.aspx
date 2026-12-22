@@ -734,13 +734,24 @@
                 $('#zoneTinTucHome .news-group-item.bantin2').each(function () { if (this.id) a.push(this.id); });
                 return a;
             }
+            // id cac tin dang truoc so ngay nay (ngay lay o dong meta dd/mm/yyyy; khong doc duoc ngay thi coi la cu)
+            function idsCu(soNgay) {
+                var moc = new Date(); moc.setHours(0, 0, 0, 0); moc.setDate(moc.getDate() - soNgay);
+                var a = [];
+                $('#zoneTinTucHome .news-group-item.bantin2').each(function () {
+                    var m = /(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec($(this).find('.news-group-item-meta').text() || '');
+                    var d = m ? new Date(+m[3], +m[2] - 1, +m[1]) : null;
+                    if (this.id && (!d || d < moc)) a.push(this.id);
+                });
+                return a;
+            }
             function capNhat() {
                 var card = $('#dbQuickAccess .db-quick-card[data-goto="#tintuc"]');
                 if (!card.length) return;
                 if (!card.find('.tt-moi-dot').length) card.append('<span class="tt-moi-dot" aria-hidden="true"></span><span class="tt-moi-sl"></span>');
                 var ids = idsTrang(); if (!ids.length) return;
                 var daXem = docDaXem();
-                if (daXem === null) { ghiDaXem(ids); daXem = ids; } // lan dau: chi bao tin dang sau nay
+                if (daXem === null) { daXem = idsCu(7); ghiDaXem(daXem); } // lan dau: tin dang trong 7 ngay gan day van tinh la moi
                 var moi = 0;
                 $('#zoneTinTucHome .news-group-item.bantin2').each(function () {
                     var la = daXem.indexOf(this.id) < 0; $(this).toggleClass('tt-moi', la); if (la) moi++;

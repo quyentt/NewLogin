@@ -13,6 +13,10 @@ LichThi.prototype = {
     dtHocPhan_LichThi: [],
     dtPhanBo: [],
     strSinhVien_Id: '',
+    dtLichThiCaNhan: [],
+    dtKeHoachThiChung: [],
+    dtDotThi: [],
+    strDotThi_HocKy: null,
 
     init: function () {
         var me = this;
@@ -20,6 +24,11 @@ LichThi.prototype = {
         me.getList_HocKy();
         $('#dropSearch_HocKy').on('select2:select', function () {
             me.getList_HocPhan();
+            me.getList_DotThi();
+        });
+        //Loc lich thi theo dot thi (AICREATE_LICHTHI_DOT, 23/12/2026)
+        $('#dropSearch_DotThi').on('select2:select', function () {
+            me.genTable_TheoDotThi();
         });
         $('#dropSearch_HocPhan').on('select2:select', function () {
             me.getList_HocPhan_LichThi();
@@ -178,8 +187,10 @@ LichThi.prototype = {
                     var dtResult = [];
                     var iPager = 0;
 
-                    me.genTable_LichThiCaNhan(data.Data.rsLichThiCaNhan, iPager);
-                    me.genTable_LichThiChung(data.Data.rsKeHoachThiChung, iPager);
+                    me.dtLichThiCaNhan = data.Data.rsLichThiCaNhan || [];
+                    me.dtKeHoachThiChung = data.Data.rsKeHoachThiChung || [];
+                    if (me.strDotThi_HocKy !== edu.util.getValById('dropSearch_HocKy')) me.getList_DotThi();
+                    else me.genTable_TheoDotThi();
                     //me.getList_ThoiGianDaoTao();
                 }
                 else {
@@ -201,6 +212,59 @@ LichThi.prototype = {
 
             ]
         }, false, false, false, null);
+    },
+    getList_DotThi: function () {
+        var me = this;
+        var strHocKy = edu.util.getValById('dropSearch_HocKy');
+        var obj_save = {
+            'action': 'SV_AICreate_LichThiDot_MH/DSA4BRIFLjUVKSgVKSQuDyY0LigJLiIP',
+            'func': 'AICREATE_LICHTHI_DOT.LayDSDotThiTheoNguoiHoc',
+            'iM': edu.system.iM,
+            'strQLSV_NguoiHoc_Id': edu.system.userId,
+            'strDaoTao_ThoiGianDaoTao_Id': strHocKy,
+            'strNguoiThucHien_Id': edu.system.userId,
+        };
+        edu.system.makeRequest({
+            success: function (data) {
+                me.dtDotThi = (data.Success && edu.util.checkValue(data.Data)) ? data.Data : [];
+                me.strDotThi_HocKy = strHocKy;
+                var dsDot = [], daCo = {};
+                me.dtDotThi.forEach(function (e) {
+                    if (!daCo[e.IDDOTTHI]) { daCo[e.IDDOTTHI] = 1; dsDot.push({ ID: e.IDDOTTHI, TEN: e.TENDOTTHI }); }
+                });
+                edu.system.loadToCombo_data({
+                    data: dsDot,
+                    renderInfor: { id: "ID", parentId: "", name: "TEN", code: "", avatar: "" },
+                    renderPlace: ["dropSearch_DotThi"],
+                    type: "",
+                    title: "Tất cả đợt thi",
+                });
+                me.genTable_TheoDotThi();
+            },
+            error: function (er) {
+                me.dtDotThi = [];
+                me.genTable_TheoDotThi();
+            },
+            type: "POST",
+            action: obj_save.action,
+            contentType: true,
+            data: obj_save,
+            fakedb: []
+        }, false, false, false, null);
+    },
+    genTable_TheoDotThi: function () {
+        var me = this;
+        var strDot = edu.util.getValById('dropSearch_DotThi');
+        var dtCaNhan = me.dtLichThiCaNhan, dtChung = me.dtKeHoachThiChung;
+        if (strDot) {
+            var khoa = {};
+            me.dtDotThi.forEach(function (e) { if (e.IDDOTTHI === strDot) khoa[e.MAHOCPHAN + '|' + e.NGAYTHI] = 1; });
+            var loc = function (e) { return khoa[e.MAHOCPHAN + '|' + e.NGAYHOC] === 1; };
+            dtCaNhan = (dtCaNhan || []).filter(loc);
+            dtChung = (dtChung || []).filter(loc);
+        }
+        me.genTable_LichThiCaNhan(dtCaNhan, 0);
+        me.genTable_LichThiChung(dtChung, 0);
     },
     genTable_LichThiCaNhan: function (data, iPager) {
         var me = this;
